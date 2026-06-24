@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:billing_app/core/widgets/input_label.dart';
 import 'package:billing_app/core/widgets/primary_button.dart';
+import 'package:billing_app/core/widgets/responsive_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -75,9 +76,10 @@ class _EditProductPageState extends State<EditProductPage> {
         body: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-            child: Form(
-              key: _formKey,
-              child: Column(
+            child: ResponsiveContainer(
+              child: Form(
+                key: _formKey,
+                child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
@@ -181,6 +183,7 @@ class _EditProductPageState extends State<EditProductPage> {
               ),
             ),
           ),
+        ),
         ),
         bottomNavigationBar: PrimaryButton(
           onPressed: _submit,

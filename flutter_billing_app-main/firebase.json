@@ -1,1 +1,32 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"ts-business-aa021","appId":"1:213724045633:android:4f6db6a81c90828dba41c0","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"ts-business-aa021","configurations":{"android":"1:213724045633:android:4f6db6a81c90828dba41c0","ios":"1:213724045633:ios:7b583240fce6ae4aba41c0","web":"1:213724045633:web:0643898b492c0e61ba41c0"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "ts-business-aa021",
+          "appId": "1:213724045633:android:4f6db6a81c90828dba41c0",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "ts-business-aa021",
+          "configurations": {
+            "android": "1:213724045633:android:4f6db6a81c90828dba41c0",
+            "ios": "1:213724045633:ios:7b583240fce6ae4aba41c0",
+            "web": "1:213724045633:web:0643898b492c0e61ba41c0"
+          }
+        }
+      }
+    }
+  },
+  "hosting": {
+    "public": "build/web",
+    "ignore": [
+      "**/canvaskit/**",
+      "**/win_ble/**",
+      "**/*.exe",
+      "**/*.wasm"
+    ]
+  }
+}

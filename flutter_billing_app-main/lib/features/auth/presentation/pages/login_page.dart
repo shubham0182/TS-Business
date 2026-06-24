@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import '../../../../core/widgets/responsive_layout.dart';
 import '../bloc/auth_bloc.dart';
 
 class LoginPage extends StatefulWidget {
@@ -13,7 +15,6 @@ class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
-  bool _isGoogleLoading = false;
 
   @override
   void dispose() {
@@ -31,10 +32,8 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
-  Future<void> _googleSignIn() async {
-    setState(() => _isGoogleLoading = true);
+  void _googleSignIn() {
     context.read<AuthBloc>().add(GoogleLoginEvent());
-    setState(() => _isGoogleLoading = false);
   }
 
   @override
@@ -126,22 +125,17 @@ class _LoginPageState extends State<LoginPage> {
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Container(
-                                width: 80,
-                                height: 80,
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.2),
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                child: const Icon(
-                                  Icons.receipt_long,
-                                  size: 44,
-                                  color: Colors.white,
+                              SizedBox(
+                                width: 100,
+                                height: 100,
+                                child: SvgPicture.asset(
+                                  'assets/images/logo.svg',
+                                  fit: BoxFit.contain,
                                 ),
                               ),
                               const SizedBox(height: 16),
                               const Text(
-                                'Billing App',
+                                'TS Business',
                                 style: TextStyle(
                                   fontSize: 28,
                                   fontWeight: FontWeight.bold,
@@ -151,7 +145,7 @@ class _LoginPageState extends State<LoginPage> {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                'Smart billing made easy',
+                                'Smart Billing & Inventory Management',
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: Colors.white.withValues(alpha: 0.8),
@@ -171,8 +165,9 @@ class _LoginPageState extends State<LoginPage> {
                   left: 0,
                   right: 0,
                   bottom: 0,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: ResponsiveContainer(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
                     child: Form(
                       key: _formKey,
                       child: Column(
@@ -313,27 +308,30 @@ class _LoginPageState extends State<LoginPage> {
                           const SizedBox(height: 20),
 
                           // Google Sign-In button
-                          SizedBox(
-                            width: double.infinity,
-                            height: 52,
-                            child: OutlinedButton(
-                              onPressed:
-                                  _isGoogleLoading ? null : _googleSignIn,
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: Colors.black87,
-                                side: BorderSide(color: Colors.grey[300]!),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
+                            BlocBuilder<AuthBloc, AuthState>(
+                              builder: (context, authState) {
+                                final isLoading = authState.isLoading;
+                                return SizedBox(
+                              width: double.infinity,
+                              height: 52,
+                              child: OutlinedButton(
+                                onPressed:
+                                    isLoading ? null : _googleSignIn,
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: Colors.black87,
+                                  side: BorderSide(color: Colors.grey[300]!),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
                                 ),
-                              ),
-                              child: _isGoogleLoading
-                                  ? const SizedBox(
-                                      width: 24,
-                                      height: 24,
-                                      child: CircularProgressIndicator(
-                                          strokeWidth: 2),
-                                    )
-                                  : Row(
+                                child: isLoading
+                                    ? const SizedBox(
+                                        width: 24,
+                                        height: 24,
+                                        child: CircularProgressIndicator(
+                                            strokeWidth: 2),
+                                      )
+                                    : Row(
                                       mainAxisAlignment:
                                           MainAxisAlignment.center,
                                       children: [
@@ -363,15 +361,18 @@ class _LoginPageState extends State<LoginPage> {
                                       ],
                                     ),
                             ),
-                          ),
-                        ],
-                      ),
+                          );
+                        },
+                        ),
+                      ],
                     ),
                   ),
+                  ),
+                  ),
                 ),
-              ],
+                ],
+              ),
             ),
-          ),
         ),
       ),
     );

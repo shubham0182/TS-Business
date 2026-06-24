@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:billing_app/core/widgets/input_label.dart';
 import 'package:billing_app/core/widgets/primary_button.dart';
+import 'package:billing_app/core/widgets/responsive_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -94,9 +95,10 @@ class _AddProductPageState extends State<AddProductPage> {
         body: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-            child: Form(
-              key: _formKey,
-              child: Column(
+            child: ResponsiveContainer(
+              child: Form(
+                key: _formKey,
+                child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const InputLabel(text: 'Barcode'),
@@ -198,6 +200,7 @@ class _AddProductPageState extends State<AddProductPage> {
               ),
             ),
           ),
+        ),
         ),
         bottomNavigationBar: PrimaryButton(
           onPressed: _submit,

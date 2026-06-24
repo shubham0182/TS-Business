@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:app_settings/app_settings.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/responsive_layout.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/domain/entities/user.dart' as user;
 import '../../../shop/presentation/bloc/shop_bloc.dart';
@@ -42,7 +43,8 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
       ),
       body: SingleChildScrollView(
-        child: Column(
+        child: ResponsiveContainer(
+          child: Column(
           children: [
             // Profile Section
             Container(
@@ -259,7 +261,7 @@ class _SettingsPageState extends State<SettingsPage> {
           ],
         ),
       ),
-    );
+    ));
   }
 
   Widget _buildSectionHeader(String title) {

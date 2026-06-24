@@ -3,6 +3,8 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:go_router/go_router.dart';
 import 'package:vibration/vibration.dart';
 
+import '../../../../core/widgets/responsive_layout.dart';
+
 class ScannerPage extends StatefulWidget {
   const ScannerPage({super.key});
 
@@ -55,9 +57,10 @@ class _ScannerPageState extends State<ScannerPage> {
           ),
           title: const Text('Scan Barcode',
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18))),
-      body: Stack(
-        children: [
-          MobileScanner(
+      body: ResponsiveContainer(
+        child: Stack(
+          children: [
+            MobileScanner(
             controller: controller,
             onDetect: _onDetect,
             // Removed overlay property
@@ -111,6 +114,7 @@ class _ScannerPageState extends State<ScannerPage> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

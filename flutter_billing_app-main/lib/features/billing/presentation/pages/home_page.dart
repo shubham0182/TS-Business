@@ -7,6 +7,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import '../../../billing/presentation/bloc/billing_bloc.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/primary_button.dart';
+import '../../../../core/widgets/responsive_layout.dart';
 import '../../domain/entities/cart_item.dart';
 
 class HomePage extends StatefulWidget {
@@ -83,26 +84,28 @@ class _HomePageState extends State<HomePage> {
             );
           }
         },
-        child: Stack(
-          children: [
-            // SCANNER VIEW (TOP 50%)
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: MediaQuery.of(context).size.height * 0.4,
-              child: _buildScannerSection(),
-            ),
+        child: ResponsiveContainer(
+          child: Stack(
+            children: [
+              // SCANNER VIEW (TOP 50%)
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: MediaQuery.of(context).size.height * 0.4,
+                child: _buildScannerSection(),
+              ),
 
-            // BOTTOM PANEL (BOTTOM 50% + OVERLAP)
-            Positioned(
-              top: (MediaQuery.of(context).size.height * 0.4) - 24, // overlap
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: _buildBottomPanel(),
-            ),
-          ],
+              // BOTTOM PANEL (BOTTOM 50% + OVERLAP)
+              Positioned(
+                top: (MediaQuery.of(context).size.height * 0.4) - 24, // overlap
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: _buildBottomPanel(),
+              ),
+            ],
+          ),
         ),
       ),
       bottomSheet:

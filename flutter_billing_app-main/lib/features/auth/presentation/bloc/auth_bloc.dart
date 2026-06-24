@@ -1,3 +1,4 @@
+
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:firebase_auth/firebase_auth.dart' hide User;
@@ -45,12 +46,23 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   Future<void> _onGoogleLogin(
       GoogleLoginEvent event, Emitter<AuthState> emit) async {
+    emit(state.copyWith(isLoading: true, error: null));
     try {
       final provider = GoogleAuthProvider();
-      final result = await _firebaseAuth.signInWithPopup(provider);
-      final fbUser = result.user;
+      UserCredential result;
 
-      if (fbUser == null) return;
+      try {
+        result = await _firebaseAuth.signInWithPopup(provider);
+      } catch (_) {
+        await _firebaseAuth.signInWithRedirect(provider);
+        result = await _firebaseAuth.getRedirectResult();
+      }
+
+      final fbUser = result.user;
+      if (fbUser == null) {
+        emit(state.copyWith(isLoading: false, error: 'Sign-in cancelled'));
+        return;
+      }
 
       final userModel = UserModel(
         name: fbUser.displayName ?? fbUser.email ?? 'Google User',
@@ -66,9 +78,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       emit(AuthState(isLoggedIn: true, user: userModel));
     } on FirebaseAuthException catch (e) {
       emit(state.copyWith(
+          isLoading: false,
           error: e.message ?? 'Google sign-in failed'));
     } catch (e) {
-      emit(state.copyWith(error: 'Google sign-in failed: $e'));
+      emit(state.copyWith(
+          isLoading: false,
+          error: 'Google sign-in failed: $e'));
     }
   }
 

@@ -6,6 +6,7 @@ import '../bloc/product_bloc.dart';
 import '../../domain/entities/product.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_validators.dart';
+import '../../../../core/widgets/responsive_layout.dart';
 
 class ProductListPage extends StatefulWidget {
   const ProductListPage({super.key});
@@ -65,9 +66,10 @@ class _ProductListPageState extends State<ProductListPage> {
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
         centerTitle: true,
       ),
-      body: Column(
-        children: [
-          // Search Bar
+      body: ResponsiveContainer(
+        child: Column(
+          children: [
+            // Search Bar
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: BlocBuilder<ProductBloc, ProductState>(
@@ -269,6 +271,7 @@ class _ProductListPageState extends State<ProductListPage> {
             ),
           ),
         ],
+      ),
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => context.push('/products/add'),

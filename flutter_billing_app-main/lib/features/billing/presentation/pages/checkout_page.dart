@@ -1,4 +1,5 @@
 import 'package:billing_app/core/widgets/primary_button.dart';
+import 'package:billing_app/core/widgets/responsive_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -63,10 +64,11 @@ class _CheckoutPageState extends State<CheckoutPage> {
                   shopName = shopState.shop.name;
                 }
 
-                return Column(
-                  children: [
-                    Expanded(
-                      child: SingleChildScrollView(
+                return ResponsiveContainer(
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: SingleChildScrollView(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 16, vertical: 16),
                         child: Column(
@@ -248,6 +250,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                       ),
                     ),
                   ],
+                ),
                 );
               });
             },
