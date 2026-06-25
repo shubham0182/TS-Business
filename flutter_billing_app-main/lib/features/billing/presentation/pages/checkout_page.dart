@@ -36,7 +36,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
             elevation: 0,
             leading: IconButton(
               icon: Icon(Icons.chevron_left,
-                  size: 28, color: Theme.of(context).primaryColor),
+                  size: 28, color: Theme.of(context).colorScheme.primary),
               onPressed: () {
                 context.read<BillingBloc>().add(ClearCartEvent());
                 context.go('/');

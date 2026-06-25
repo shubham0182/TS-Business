@@ -9,7 +9,6 @@ import 'package:image_picker/image_picker.dart';
 
 import '../bloc/product_bloc.dart';
 import '../../domain/entities/product.dart';
-import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_validators.dart';
 
 class EditProductPage extends StatefulWidget {
@@ -86,15 +85,15 @@ class _EditProductPageState extends State<EditProductPage> {
                     padding: const EdgeInsets.all(16),
                     margin: const EdgeInsets.only(bottom: 24),
                     decoration: BoxDecoration(
-                      color: AppTheme.primaryColor.withValues(alpha: 0.05),
+                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.05),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                          color: AppTheme.primaryColor.withValues(alpha: 0.1)),
+                          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1)),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.qr_code_scanner,
-                            color: AppTheme.primaryColor, size: 28),
+                        Icon(Icons.qr_code_scanner,
+                            color: Theme.of(context).colorScheme.primary, size: 28),
                         const SizedBox(width: 12),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -103,7 +102,7 @@ class _EditProductPageState extends State<EditProductPage> {
                                 style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,
-                                    color: AppTheme.primaryColor
+                                    color: Theme.of(context).colorScheme.primary
                                         .withValues(alpha: 0.7))),
                             const SizedBox(height: 2),
                             Text(widget.product.barcode,

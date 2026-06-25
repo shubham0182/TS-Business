@@ -10,7 +10,6 @@ import 'package:uuid/uuid.dart';
 
 import '../bloc/product_bloc.dart';
 import '../../domain/entities/product.dart';
-import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_validators.dart';
 
 class AddProductPage extends StatefulWidget {
@@ -119,12 +118,12 @@ class _AddProductPageState extends State<AddProductPage> {
                       const SizedBox(width: 12),
                       Container(
                         decoration: BoxDecoration(
-                          color: AppTheme.primaryColor.withValues(alpha: 0.1),
+                          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: IconButton(
-                          icon: const Icon(Icons.qr_code_scanner,
-                              color: AppTheme.primaryColor),
+                          icon: Icon(Icons.qr_code_scanner,
+                              color: Theme.of(context).colorScheme.primary),
                           onPressed: _scanBarcode,
                           padding: const EdgeInsets.all(14),
                         ),

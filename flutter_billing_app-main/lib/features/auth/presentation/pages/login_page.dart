@@ -202,11 +202,9 @@ class _LoginPageState extends State<LoginPage> {
                                 padding: const EdgeInsets.all(12),
                                 child: Icon(
                                   Icons.person_outline,
-                                  color: theme.primaryColor,
+                                  color: theme.colorScheme.primary,
                                 ),
                               ),
-                              filled: true,
-                              fillColor: Colors.grey[50],
                             ),
                             textCapitalization: TextCapitalization.words,
                             validator: (value) {
@@ -228,11 +226,9 @@ class _LoginPageState extends State<LoginPage> {
                                 padding: const EdgeInsets.all(12),
                                 child: Icon(
                                   Icons.phone_outlined,
-                                  color: theme.primaryColor,
+                                  color: theme.colorScheme.primary,
                                 ),
                               ),
-                              filled: true,
-                              fillColor: Colors.grey[50],
                             ),
                             keyboardType: TextInputType.phone,
                             validator: (value) {
@@ -254,11 +250,11 @@ class _LoginPageState extends State<LoginPage> {
                             child: ElevatedButton(
                               onPressed: _submit,
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: theme.primaryColor,
-                                foregroundColor: Colors.white,
-                                elevation: 4,
+                                backgroundColor: theme.colorScheme.primary,
+                                foregroundColor: theme.colorScheme.onPrimary,
+                                elevation: 2,
                                 shadowColor:
-                                    theme.primaryColor.withValues(alpha: 0.4),
+                                    theme.colorScheme.primary.withValues(alpha: 0.3),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(14),
                                 ),

@@ -52,7 +52,7 @@ class _ScannerPageState extends State<ScannerPage> {
       appBar: AppBar(
           leading: IconButton(
             icon: Icon(Icons.chevron_left,
-                size: 28, color: Theme.of(context).primaryColor),
+                size: 28, color: Theme.of(context).colorScheme.primary),
             onPressed: () => context.pop(),
           ),
           title: const Text('Scan Barcode',

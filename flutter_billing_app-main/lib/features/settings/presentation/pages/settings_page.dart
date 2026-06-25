@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:app_settings/app_settings.dart';
 
-import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/domain/entities/user.dart' as user;
@@ -38,7 +37,7 @@ class _SettingsPageState extends State<SettingsPage> {
         elevation: 0,
         leading: IconButton(
           icon: Icon(Icons.chevron_left,
-              size: 28, color: Theme.of(context).primaryColor),
+              size: 28, color: Theme.of(context).colorScheme.primary),
           onPressed: () => context.pop(),
         ),
       ),
@@ -71,12 +70,11 @@ class _SettingsPageState extends State<SettingsPage> {
                         width: 96,
                         height: 96,
                         decoration: BoxDecoration(
-                            color: AppTheme.primaryColor,
+                            color: Theme.of(context).colorScheme.primary,
                             shape: BoxShape.circle,
                             boxShadow: [
                               BoxShadow(
-                                color: AppTheme.primaryColor
-                                    .withValues(alpha: 0.2),
+                                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
                                 blurRadius: 15,
                                 spreadRadius: 5,
                               )
@@ -228,7 +226,7 @@ class _SettingsPageState extends State<SettingsPage> {
                               onPressed: () => context
                                   .read<PrinterBloc>()
                                   .add(RefreshPrinterEvent()),
-                              color: AppTheme.primaryColor,
+                              color: Theme.of(context).colorScheme.primary,
                             ),
                           IconButton(
                             icon: const Icon(Icons.settings),
@@ -370,12 +368,12 @@ class _SettingsPageState extends State<SettingsPage> {
     final initials = name.split(' ').take(2).map((p) =>
         p.isNotEmpty ? p[0].toUpperCase() : '').join();
     return Container(
-      color: AppTheme.primaryColor.withValues(alpha: 0.15),
+      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.15),
       alignment: Alignment.center,
       child: Text(
         initials.isNotEmpty ? initials : 'U',
-        style: const TextStyle(
-          color: AppTheme.primaryColor,
+        style: TextStyle(
+          color: Theme.of(context).colorScheme.primary,
           fontWeight: FontWeight.bold,
           fontSize: 18,
         ),
@@ -403,10 +401,10 @@ class _SettingsPageState extends State<SettingsPage> {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: AppTheme.primaryColor.withValues(alpha: 0.1),
+                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Icon(icon, color: AppTheme.primaryColor, size: 20),
+              child: Icon(icon, color: Theme.of(context).colorScheme.primary, size: 20),
             ),
             const SizedBox(width: 16),
             Expanded(

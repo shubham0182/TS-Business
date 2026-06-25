@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../bloc/product_bloc.dart';
 import '../../domain/entities/product.dart';
-import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_validators.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 
@@ -97,12 +96,12 @@ class _ProductListPageState extends State<ProductListPage> {
                       const SizedBox(width: 12),
                       Container(
                         decoration: BoxDecoration(
-                          color: AppTheme.primaryColor.withValues(alpha: 0.05),
+                          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.05),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: IconButton(
-                          icon: const Icon(Icons.qr_code_scanner,
-                              color: AppTheme.primaryColor),
+                          icon: Icon(Icons.qr_code_scanner,
+                              color: Theme.of(context).colorScheme.primary),
                           onPressed: () => _scanQR(state.products),
                           padding: const EdgeInsets.all(15),
                         ),
@@ -229,13 +228,13 @@ class _ProductListPageState extends State<ProductListPage> {
                             children: [
                               Container(
                                 decoration: BoxDecoration(
-                                  color: AppTheme.primaryColor
+                                  color: Theme.of(context).colorScheme.primary
                                       .withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: IconButton(
-                                  icon: const Icon(Icons.edit_rounded,
-                                      color: AppTheme.primaryColor, size: 20),
+                                  icon: Icon(Icons.edit_rounded,
+                                      color: Theme.of(context).colorScheme.primary, size: 20),
                                   constraints: const BoxConstraints(),
                                   padding: const EdgeInsets.all(8),
                                   onPressed: () {
@@ -275,8 +274,8 @@ class _ProductListPageState extends State<ProductListPage> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => context.push('/products/add'),
-        backgroundColor: AppTheme.primaryColor,
-        foregroundColor: Colors.white,
+        backgroundColor: Theme.of(context).colorScheme.primary,
+        foregroundColor: Theme.of(context).colorScheme.onPrimary,
         shape: const CircleBorder(),
         child: const Icon(Icons.add, size: 32),
       ),
