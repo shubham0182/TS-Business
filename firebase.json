@@ -1,10 +1,11 @@
 {
   "hosting": {
-    "public": "public",
+    "public": "flutter_billing_app-main/build/web",
     "ignore": [
       "firebase.json",
       "**/.*",
-      "**/node_modules/**"
+      "**/node_modules/**",
+      "**/*.exe"
     ],
     "rewrites": [
       {

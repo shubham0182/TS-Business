@@ -1,6 +1,7 @@
 import 'package:fpdart/fpdart.dart';
 import '../../../../core/data/firestore_service.dart';
 import '../../../../core/data/hive_database.dart';
+import '../../../../core/data/sync_service.dart';
 import '../../../../core/error/failure.dart';
 import '../../domain/entities/shop.dart';
 import '../../domain/repositories/shop_repository.dart';
@@ -8,6 +9,7 @@ import '../models/shop_model.dart';
 
 class ShopRepositoryImpl implements ShopRepository {
   static const String shopKey = 'shop_details';
+  final SyncService _syncService = SyncService();
 
   @override
   Future<Either<Failure, Shop>> getShop() async {
@@ -17,7 +19,6 @@ class ShopRepositoryImpl implements ShopRepository {
       if (shop != null) {
         return Right(shop);
       }
-      // Try loading from Firestore if no local data
       final remote = await FirestoreService.loadShop();
       if (remote != null && (remote['name'] as String?)?.isNotEmpty == true) {
         final shop = ShopModel(
@@ -43,14 +44,25 @@ class ShopRepositoryImpl implements ShopRepository {
       final box = HiveDatabase.shopBox;
       final model = ShopModel.fromEntity(shop);
       await box.put(shopKey, model);
-      FirestoreService.saveShop({
-        'name': shop.name,
-        'addressLine1': shop.addressLine1,
-        'addressLine2': shop.addressLine2,
-        'phoneNumber': shop.phoneNumber,
-        'upiId': shop.upiId,
-        'footerText': shop.footerText,
-      });
+      try {
+        await FirestoreService.saveShop({
+          'name': shop.name,
+          'addressLine1': shop.addressLine1,
+          'addressLine2': shop.addressLine2,
+          'phoneNumber': shop.phoneNumber,
+          'upiId': shop.upiId,
+          'footerText': shop.footerText,
+        });
+      } catch (_) {
+        _syncService.addToQueue('shop_update', {
+          'name': shop.name,
+          'addressLine1': shop.addressLine1,
+          'addressLine2': shop.addressLine2,
+          'phoneNumber': shop.phoneNumber,
+          'upiId': shop.upiId,
+          'footerText': shop.footerText,
+        });
+      }
       return const Right(null);
     } catch (e) {
       return Left(CacheFailure(e.toString()));

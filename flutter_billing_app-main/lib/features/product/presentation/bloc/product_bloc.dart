@@ -39,16 +39,18 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
 
   Future<void> _onAddProduct(
       AddProduct event, Emitter<ProductState> emit) async {
-    emit(state.copyWith(status: ProductStatus.loading)); // Keep products
+    emit(state.copyWith(status: ProductStatus.loading));
     final result = await addProductUseCase(event.product);
     result.fold(
       (failure) => emit(state.copyWith(
           status: ProductStatus.error, message: failure.message)),
       (_) {
+        final updated = List<Product>.from(state.products)
+          ..add(event.product);
         emit(state.copyWith(
             status: ProductStatus.success,
+            products: updated,
             message: 'Product added successfully'));
-        add(LoadProducts());
       },
     );
   }
@@ -61,10 +63,12 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
       (failure) => emit(state.copyWith(
           status: ProductStatus.error, message: failure.message)),
       (_) {
+        final updated = state.products.map((p) =>
+          p.id == event.product.id ? event.product : p).toList();
         emit(state.copyWith(
             status: ProductStatus.success,
+            products: updated,
             message: 'Product updated successfully'));
-        add(LoadProducts());
       },
     );
   }
@@ -77,10 +81,12 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
       (failure) => emit(state.copyWith(
           status: ProductStatus.error, message: failure.message)),
       (_) {
+        final updated = state.products
+            .where((p) => p.id != event.id).toList();
         emit(state.copyWith(
             status: ProductStatus.success,
+            products: updated,
             message: 'Product deleted successfully'));
-        add(LoadProducts());
       },
     );
   }

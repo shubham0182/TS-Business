@@ -5,6 +5,9 @@ import 'package:vibration/vibration.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../../billing/presentation/bloc/billing_bloc.dart';
+import '../../../shop/presentation/bloc/shop_bloc.dart';
+import '../../../settings/presentation/bloc/printer_bloc.dart';
+import '../../../settings/presentation/bloc/printer_event.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import '../../domain/entities/cart_item.dart';
@@ -27,6 +30,15 @@ class _HomePageState extends State<HomePage> {
 
   // Cooldown mapping to prevent rapid firing of the same barcode
   final Map<String, DateTime> _lastScanTimes = {};
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<ShopBloc>().add(LoadShopEvent());
+      context.read<PrinterBloc>().add(InitPrinterEvent());
+    });
+  }
 
   @override
   void dispose() {

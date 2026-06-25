@@ -2,6 +2,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:firebase_auth/firebase_auth.dart' hide User;
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:hive/hive.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import '../../../../config/routes/app_routes.dart';
@@ -40,10 +41,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(state.copyWith(isLoading: true, error: null));
     final box = await Hive.openBox<UserModel>('users');
 
-    // Check if user already exists
     final existingUser = box.get(event.email);
     if (existingUser != null) {
-      // Verify password
       if (existingUser.password != event.password) {
         emit(state.copyWith(
           isLoading: false,
@@ -59,7 +58,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       password: event.password,
     );
     await box.put('current_user', userModel);
-    // Save by email key for future login verification
     if (existingUser == null) {
       await box.put(event.email, userModel);
     }
@@ -72,28 +70,18 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       GoogleLoginEvent event, Emitter<AuthState> emit) async {
     emit(state.copyWith(isLoading: true, error: null));
     try {
-      final provider = GoogleAuthProvider();
-      UserCredential result;
+      final googleUser = await GoogleSignIn.instance.authenticate();
 
-      try {
-        result = await _firebaseAuth.signInWithPopup(provider);
-      } catch (_) {
-        await _firebaseAuth.signInWithRedirect(provider);
-        result = await _firebaseAuth.getRedirectResult();
-      }
-
-      final fbUser = result.user;
-      if (fbUser == null) {
-        emit(state.copyWith(isLoading: false, error: 'Sign-in cancelled'));
-        return;
-      }
+      final idToken = googleUser.authentication.idToken;
+      final credential = GoogleAuthProvider.credential(idToken: idToken);
+      await _firebaseAuth.signInWithCredential(credential);
 
       final userModel = UserModel(
-        name: fbUser.displayName ?? fbUser.email ?? 'Google User',
-        email: fbUser.email ?? '${fbUser.uid}@google.com',
+        name: googleUser.displayName ?? '',
+        email: googleUser.email,
         password: '',
-        phone: fbUser.phoneNumber ?? '',
-        photoUrl: fbUser.photoURL,
+        phone: '',
+        photoUrl: googleUser.photoUrl ?? '',
         authMethod: 'google',
       );
 
@@ -102,10 +90,16 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       authNotifier.login();
       _checkNeedsSetup();
       emit(AuthState(isLoggedIn: true, user: userModel));
-    } on FirebaseAuthException catch (e) {
-      emit(state.copyWith(
-          isLoading: false,
-          error: e.message ?? 'Google sign-in failed'));
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled ||
+          e.code == GoogleSignInExceptionCode.interrupted ||
+          e.code == GoogleSignInExceptionCode.uiUnavailable) {
+        emit(state.copyWith(isLoading: false, error: 'Sign-in cancelled'));
+      } else {
+        emit(state.copyWith(
+            isLoading: false,
+            error: 'Google sign-in failed: ${e.description ?? e.code}'));
+      }
     } catch (e) {
       emit(state.copyWith(
           isLoading: false,
@@ -129,6 +123,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     final box = await Hive.openBox<UserModel>('users');
     await box.delete('current_user');
     try {
+      await GoogleSignIn.instance.signOut();
       await _firebaseAuth.signOut();
     } catch (_) {}
     authNotifier.logout();

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -18,19 +19,29 @@ class ProductListPage extends StatefulWidget {
 class _ProductListPageState extends State<ProductListPage> {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
+  Timer? _debounceTimer;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<ProductBloc>().add(LoadProducts());
+    });
     _searchController.addListener(() {
-      setState(() {
-        _searchQuery = _searchController.text.toLowerCase();
+      _debounceTimer?.cancel();
+      _debounceTimer = Timer(const Duration(milliseconds: 300), () {
+        if (mounted) {
+          setState(() {
+            _searchQuery = _searchController.text.toLowerCase();
+          });
+        }
       });
     });
   }
 
   @override
   void dispose() {
+    _debounceTimer?.cancel();
     _searchController.dispose();
     super.dispose();
   }
@@ -281,9 +292,11 @@ class _ProductListPageState extends State<ProductListPage> {
     if (imageUrl.startsWith('data:')) {
       final bytes = base64Decode(imageUrl.split(',')[1]);
       return Image.memory(bytes, fit: BoxFit.cover,
+          cacheWidth: 112, cacheHeight: 112,
           errorBuilder: (context, error, stackTrace) => _buildPlaceholder());
     }
     return Image.file(File(imageUrl), fit: BoxFit.cover,
+        cacheWidth: 112, cacheHeight: 112,
         errorBuilder: (context, error, stackTrace) => _buildPlaceholder());
   }
 

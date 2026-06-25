@@ -7,6 +7,7 @@ class HiveDatabase {
   static const String productBoxName = 'products';
   static const String shopBoxName = 'shop';
   static const String settingsBoxName = 'settings';
+  static const String syncBoxName = 'sync_queue';
 
   static Future<void> init() async {
     await Hive.initFlutter();
@@ -16,14 +17,18 @@ class HiveDatabase {
     Hive.registerAdapter(ShopModelAdapter());
     Hive.registerAdapter(UserModelAdapter());
 
-    // Open Boxes
-    await Hive.openBox<ProductModel>(productBoxName);
-    await Hive.openBox<ShopModel>(shopBoxName);
-    await Hive.openBox(settingsBoxName); // Generic box for simple key-value
+    // Open all boxes in parallel for faster startup
+    await Future.wait([
+      Hive.openBox<ProductModel>(productBoxName),
+      Hive.openBox<ShopModel>(shopBoxName),
+      Hive.openBox(settingsBoxName), // Generic box for simple key-value
+      Hive.openBox(syncBoxName), // Sync queue box
+    ]);
   }
 
   static Box<ProductModel> get productBox =>
       Hive.box<ProductModel>(productBoxName);
   static Box<ShopModel> get shopBox => Hive.box<ShopModel>(shopBoxName);
   static Box get settingsBox => Hive.box(settingsBoxName);
+  static Box get syncBox => Hive.box(syncBoxName);
 }
