@@ -15,8 +15,8 @@ class InputLabel extends StatelessWidget {
       padding: const EdgeInsets.only(left: 4, bottom: 8),
       child: Text(
         text,
-        style: const TextStyle(
-          color: Color(0xFF4C669A),
+        style: TextStyle(
+          color: Theme.of(context).colorScheme.primary,
         ),
       ),
     );

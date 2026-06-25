@@ -77,7 +77,7 @@ class _HomePageState extends State<HomePage> {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(state.error!),
-                backgroundColor: Colors.red,
+                backgroundColor: Theme.of(context).colorScheme.error,
                 behavior: SnackBarBehavior.floating,
               ),
             );
@@ -126,7 +126,7 @@ class _HomePageState extends State<HomePage> {
 
   Widget _buildScannerSection() {
     return Container(
-      color: Colors.black,
+      color: Theme.of(context).colorScheme.surface,
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -186,7 +186,7 @@ class _HomePageState extends State<HomePage> {
                 width: 250,
                 height: 250,
                 decoration: BoxDecoration(
-                  border: Border.all(color: Colors.white24, width: 2),
+                  border: Border.all(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.15), width: 2),
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Stack(
@@ -207,34 +207,34 @@ class _HomePageState extends State<HomePage> {
 
   Widget _buildCameraOffState() {
     return Container(
-      color: const Color(0xFF1E293B), // slate-800
+      color: Theme.of(context).colorScheme.surfaceVariant,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
             width: 64,
             height: 64,
-            decoration: const BoxDecoration(
-              color: Color(0xFF334155), // slate-700
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.outlineVariant,
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
             child:
-                const Icon(Icons.videocam_off, color: Colors.white, size: 32),
+                Icon(Icons.videocam_off, color: Theme.of(context).colorScheme.onSurface, size: 32),
           ),
           const SizedBox(height: 16),
-          const Text(
+          Text(
             'Camera is turned off',
             style: TextStyle(
-                color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.bold, fontSize: 16),
           ),
           const SizedBox(height: 8),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 32),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 32),
             child: Text(
               'Turn on your camera to start scanning barcodes and items automatically.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.white70, fontSize: 12),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 12),
             ),
           ),
           const SizedBox(height: 24),
@@ -266,12 +266,12 @@ class _HomePageState extends State<HomePage> {
       height: 44,
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: color ?? Colors.black45,
+        color: color ?? Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.3),
         shape: BoxShape.circle,
-        border: Border.all(color: Colors.white24),
+        border: Border.all(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.15)),
       ),
       child: IconButton(
-        icon: Icon(icon, color: Colors.white),
+        icon: Icon(icon, color: Theme.of(context).colorScheme.onSurface),
         onPressed: onPressed,
       ),
     );
@@ -287,19 +287,19 @@ class _HomePageState extends State<HomePage> {
           border: Border(
             top: (alignment == Alignment.topLeft ||
                     alignment == Alignment.topRight)
-                ? const BorderSide(color: Colors.greenAccent, width: 4)
+                ? BorderSide(color: Theme.of(context).colorScheme.primary, width: 4)
                 : BorderSide.none,
             bottom: (alignment == Alignment.bottomLeft ||
                     alignment == Alignment.bottomRight)
-                ? const BorderSide(color: Colors.greenAccent, width: 4)
+                ? BorderSide(color: Theme.of(context).colorScheme.primary, width: 4)
                 : BorderSide.none,
             left: (alignment == Alignment.topLeft ||
                     alignment == Alignment.bottomLeft)
-                ? const BorderSide(color: Colors.greenAccent, width: 4)
+                ? BorderSide(color: Theme.of(context).colorScheme.primary, width: 4)
                 : BorderSide.none,
             right: (alignment == Alignment.topRight ||
                     alignment == Alignment.bottomRight)
-                ? const BorderSide(color: Colors.greenAccent, width: 4)
+                ? BorderSide(color: Theme.of(context).colorScheme.primary, width: 4)
                 : BorderSide.none,
           ),
         ),
@@ -312,9 +312,9 @@ class _HomePageState extends State<HomePage> {
       decoration: BoxDecoration(
         color: Theme.of(context).scaffoldBackgroundColor,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-              color: Colors.black26, blurRadius: 15, offset: Offset(0, -5))
+              color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.3), blurRadius: 15, offset: const Offset(0, -5))
         ],
       ),
       child: Column(
@@ -325,7 +325,7 @@ class _HomePageState extends State<HomePage> {
             height: 4,
             margin: const EdgeInsets.symmetric(vertical: 12),
             decoration: BoxDecoration(
-              color: Colors.grey.withValues(alpha: 0.3),
+              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -348,25 +348,25 @@ class _HomePageState extends State<HomePage> {
                             style: TextStyle(
                                 fontSize: 18, fontWeight: FontWeight.w600)),
                         Text('$totalItems items total',
-                            style: const TextStyle(
-                                fontSize: 12, color: Colors.grey)),
+                            style: TextStyle(
+                                fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
                       ],
                     ),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        const Text('TOTAL PRICE',
+                        Text('TOTAL PRICE',
                             style: TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.grey,
+                                color: Theme.of(context).colorScheme.onSurfaceVariant,
                                 letterSpacing: 1.2)),
                         Text(
                           '₹${state.totalAmount.toStringAsFixed(2)}',
                           style: TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.w900,
-                              color: Theme.of(context).primaryColor),
+                              color: Theme.of(context).colorScheme.primary),
                         ),
                       ],
                     ),
@@ -415,23 +415,23 @@ class _HomePageState extends State<HomePage> {
             width: 80,
             height: 80,
             decoration: BoxDecoration(
-              color: Colors.grey[100],
+              color: Theme.of(context).colorScheme.surfaceVariant,
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
             child:
-                Icon(Icons.shopping_basket, size: 40, color: Colors.grey[300]),
+                Icon(Icons.shopping_basket, size: 40, color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.5)),
           ),
           const SizedBox(height: 16),
           const Text('List is empty',
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
           const SizedBox(height: 8),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 40),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 40),
             child: Text(
               'Scanned items will appear here as you scan them with the camera above.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.grey, fontSize: 14),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 14),
             ),
           ),
         ],
@@ -445,11 +445,11 @@ class _HomePageState extends State<HomePage> {
   ) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey[200]!),
-        boxShadow: const [
-          BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 2))
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+        boxShadow: [
+          BoxShadow(color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.1), blurRadius: 4, offset: const Offset(0, 2))
         ],
       ),
       padding: const EdgeInsets.all(16),
@@ -474,14 +474,14 @@ class _HomePageState extends State<HomePage> {
                   style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
-                      color: Colors.grey[600]),
+                      color: Theme.of(context).colorScheme.onSurfaceVariant),
                 ),
               ],
             ),
           ),
           Container(
             decoration: BoxDecoration(
-              color: Colors.grey[100],
+              color: Theme.of(context).colorScheme.surfaceVariant,
               borderRadius: BorderRadius.circular(8),
             ),
             padding: const EdgeInsets.all(4),
@@ -529,7 +529,7 @@ class _HomePageState extends State<HomePage> {
       borderRadius: BorderRadius.circular(8),
       child: Padding(
         padding: const EdgeInsets.all(4.0),
-        child: Icon(icon, size: 20, color: Colors.grey[600]),
+        child: Icon(icon, size: 20, color: Theme.of(context).colorScheme.onSurfaceVariant),
       ),
     );
   }

@@ -11,12 +11,17 @@ class CheckAuthEvent extends AuthEvent {}
 
 class LoginEvent extends AuthEvent {
   final String name;
-  final String phone;
+  final String email;
+  final String password;
 
-  const LoginEvent({required this.name, required this.phone});
+  const LoginEvent({
+    required this.name,
+    required this.email,
+    required this.password,
+  });
 
   @override
-  List<Object?> get props => [name, phone];
+  List<Object?> get props => [name, email, password];
 }
 
 class GoogleLoginEvent extends AuthEvent {}

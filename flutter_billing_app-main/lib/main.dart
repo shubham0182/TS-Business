@@ -5,6 +5,7 @@ import 'config/routes/app_routes.dart';
 import 'core/data/hive_database.dart';
 import 'core/service_locator.dart' as di;
 import 'core/theme/app_theme.dart';
+import 'core/theme/theme_cubit.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
 import 'features/billing/presentation/bloc/billing_bloc.dart';
 import 'features/product/presentation/bloc/product_bloc.dart';
@@ -30,6 +31,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
+        BlocProvider<ThemeCubit>(create: (context) => ThemeCubit()),
         BlocProvider<AuthBloc>(
           create: (context) => AuthBloc()..add(CheckAuthEvent()),
         ),
@@ -43,14 +45,43 @@ class MyApp extends StatelessWidget {
         BlocProvider<PrinterBloc>(
             create: (context) => di.sl<PrinterBloc>()..add(InitPrinterEvent())),
       ],
-      child: MaterialApp.router(
-        title: 'TS Business',
-        theme: AppTheme.lightTheme,
-        darkTheme: AppTheme.darkTheme,
-        themeMode: ThemeMode.system,
-        routerConfig: router,
-        debugShowCheckedModeBanner: false,
+      child: BlocBuilder<ThemeCubit, ThemeMode>(
+        builder: (context, themeMode) {
+          return _ThemeLoader(
+            child: MaterialApp.router(
+              title: 'TS Business',
+              theme: context.read<ThemeCubit>().isWhiteTheme
+                  ? AppTheme.whiteTheme
+                  : AppTheme.lightTheme,
+              darkTheme: AppTheme.darkTheme,
+              themeMode: themeMode,
+              routerConfig: router,
+              debugShowCheckedModeBanner: false,
+            ),
+          );
+        },
       ),
     );
   }
+}
+
+class _ThemeLoader extends StatefulWidget {
+  final Widget child;
+  const _ThemeLoader({required this.child});
+
+  @override
+  State<_ThemeLoader> createState() => _ThemeLoaderState();
+}
+
+class _ThemeLoaderState extends State<_ThemeLoader> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<ThemeCubit>().loadFromFirestore();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

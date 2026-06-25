@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:billing_app/core/widgets/input_label.dart';
 import 'package:billing_app/core/widgets/primary_button.dart';
@@ -39,8 +40,10 @@ class _AddProductPageState extends State<AddProductPage> {
     final picker = ImagePicker();
     final picked = await picker.pickImage(source: ImageSource.gallery);
     if (picked != null) {
+      final bytes = await picked.readAsBytes();
+      final base64 = base64Encode(bytes);
       setState(() {
-        _imagePath = picked.path;
+        _imagePath = 'data:image/jpeg;base64,$base64';
       });
     }
   }
@@ -57,7 +60,7 @@ class _AddProductPageState extends State<AddProductPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Product with barcode "$_barcode" already exists!'),
-            backgroundColor: Colors.red,
+            backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
         return;
@@ -80,11 +83,11 @@ class _AddProductPageState extends State<AddProductPage> {
   Widget build(BuildContext context) {
     return Scaffold(
         appBar: AppBar(
-          backgroundColor: Colors.transparent,
+          backgroundColor: Theme.of(context).colorScheme.surface,
           elevation: 0,
           leading: IconButton(
             icon: Icon(Icons.chevron_left,
-                size: 28, color: Theme.of(context).primaryColor),
+                size: 28, color: Theme.of(context).colorScheme.primary),
             onPressed: () => context.pop(),
           ),
           title: const Text('Add Product',
@@ -131,8 +134,8 @@ class _AddProductPageState extends State<AddProductPage> {
                     ],
                   ),
                   const SizedBox(height: 6),
-                  const Text('Tap the icon to open camera scanner',
-                      style: TextStyle(fontSize: 12, color: Color(0xFF4C669A))),
+                  Text('Tap the icon to open camera scanner',
+                      style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.primary)),
                   const SizedBox(height: 24),
                   const InputLabel(text: 'Product Name'),
                   TextFormField(
@@ -148,13 +151,13 @@ class _AddProductPageState extends State<AddProductPage> {
                   TextFormField(
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       hintText: '0.00',
                       prefixText: '₹ ',
                       prefixStyle: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w500,
-                          color: Colors.black),
+                          color: Theme.of(context).colorScheme.onSurface),
                     ),
                     validator: AppValidators.price,
                     onSaved: (value) => _price = double.parse(value!),
@@ -167,29 +170,36 @@ class _AddProductPageState extends State<AddProductPage> {
                       width: double.infinity,
                       height: 160,
                       decoration: BoxDecoration(
-                        color: Colors.grey[100],
+                        color: Theme.of(context).colorScheme.surfaceVariant,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.grey[300]!),
+                        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                       ),
                       child: _imagePath != null
                           ? ClipRRect(
                               borderRadius: BorderRadius.circular(12),
-                              child: Image.file(
-                                File(_imagePath!),
-                                fit: BoxFit.cover,
-                                width: double.infinity,
-                                height: 160,
-                              ),
+                              child: _imagePath!.startsWith('data:')
+                                  ? Image.memory(
+                                      base64Decode(_imagePath!.split(',')[1]),
+                                      fit: BoxFit.cover,
+                                      width: double.infinity,
+                                      height: 160,
+                                    )
+                                  : Image.file(
+                                      File(_imagePath!),
+                                      fit: BoxFit.cover,
+                                      width: double.infinity,
+                                      height: 160,
+                                    ),
                             )
                           : Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Icon(Icons.add_a_photo,
-                                    size: 40, color: Colors.grey[400]),
+                                    size: 40, color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.5)),
                                 const SizedBox(height: 8),
                                 Text('Tap to upload image',
                                     style: TextStyle(
-                                        color: Colors.grey[500],
+                                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                                         fontSize: 14)),
                               ],
                             ),

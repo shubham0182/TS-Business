@@ -10,27 +10,32 @@ class UserModel extends User {
   final String name;
   @override
   @HiveField(1)
-  final String phone;
+  final String email;
   @override
   @HiveField(2)
-  final String? email;
+  final String password;
   @override
   @HiveField(3)
-  final String? photoUrl;
+  final String? phone;
   @override
   @HiveField(4)
+  final String? photoUrl;
+  @override
+  @HiveField(5)
   final String authMethod;
 
   const UserModel({
     required this.name,
-    required this.phone,
-    this.email,
+    required this.email,
+    required this.password,
+    this.phone,
     this.photoUrl,
     this.authMethod = 'manual',
   }) : super(
           name: name,
-          phone: phone,
           email: email,
+          password: password,
+          phone: phone,
           photoUrl: photoUrl,
           authMethod: authMethod,
         );
@@ -38,8 +43,9 @@ class UserModel extends User {
   factory UserModel.fromEntity(User user) {
     return UserModel(
       name: user.name,
-      phone: user.phone,
       email: user.email,
+      password: user.password,
+      phone: user.phone,
       photoUrl: user.photoUrl,
       authMethod: user.authMethod,
     );

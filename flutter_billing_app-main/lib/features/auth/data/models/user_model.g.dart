@@ -18,26 +18,29 @@ class UserModelAdapter extends TypeAdapter<UserModel> {
     };
     return UserModel(
       name: fields[0] as String,
-      phone: fields[1] as String,
-      email: fields[2] as String?,
-      photoUrl: fields[3] as String?,
-      authMethod: fields[4] as String? ?? 'manual',
+      email: fields[1] as String,
+      password: fields[2] as String,
+      phone: fields[3] as String?,
+      photoUrl: fields[4] as String?,
+      authMethod: fields[5] as String,
     );
   }
 
   @override
   void write(BinaryWriter writer, UserModel obj) {
     writer
-      ..writeByte(5)
+      ..writeByte(6)
       ..writeByte(0)
       ..write(obj.name)
       ..writeByte(1)
-      ..write(obj.phone)
-      ..writeByte(2)
       ..write(obj.email)
+      ..writeByte(2)
+      ..write(obj.password)
       ..writeByte(3)
-      ..write(obj.photoUrl)
+      ..write(obj.phone)
       ..writeByte(4)
+      ..write(obj.photoUrl)
+      ..writeByte(5)
       ..write(obj.authMethod);
   }
 

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:app_settings/app_settings.dart';
 
+import '../../../../core/theme/theme_cubit.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/domain/entities/user.dart' as user;
@@ -28,6 +29,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
         title: const Text('Settings',
@@ -37,7 +39,7 @@ class _SettingsPageState extends State<SettingsPage> {
         elevation: 0,
         leading: IconButton(
           icon: Icon(Icons.chevron_left,
-              size: 28, color: Theme.of(context).colorScheme.primary),
+              size: 28, color: theme.colorScheme.primary),
           onPressed: () => context.pop(),
         ),
       ),
@@ -48,7 +50,7 @@ class _SettingsPageState extends State<SettingsPage> {
             // Profile Section
             Container(
               width: double.infinity,
-              color: Colors.white,
+              color: theme.colorScheme.surface,
               padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 24),
               child: BlocBuilder<ShopBloc, ShopState>(
                 builder: (context, state) {
@@ -81,16 +83,17 @@ class _SettingsPageState extends State<SettingsPage> {
                             ]),
                         alignment: Alignment.center,
                         child: Text(initials,
-                            style: const TextStyle(
-                                color: Colors.white,
+                            style:                     TextStyle(
+                                color: theme.colorScheme.onPrimary,
                                 fontSize: 32,
                                 fontWeight: FontWeight.bold,
                                 letterSpacing: -1)),
                       ),
                       const SizedBox(height: 16),
                       Text(shopName.toUpperCase(),
-                          style: const TextStyle(
-                              fontSize: 20, fontWeight: FontWeight.bold)),
+                          style: TextStyle(
+                              fontSize: 20, fontWeight: FontWeight.bold,
+                              color: theme.colorScheme.onSurface)),
                     ],
                   );
                 },
@@ -114,16 +117,16 @@ class _SettingsPageState extends State<SettingsPage> {
                             context.read<AuthBloc>().add(LogoutEvent());
                           },
                           borderRadius: BorderRadius.circular(12),
-                          child: const Padding(
-                            padding: EdgeInsets.all(16),
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
                             child: Row(
                               children: [
-                                Icon(Icons.logout,
-                                    color: Colors.red, size: 20),
+                              Icon(Icons.logout,
+                                  color: theme.colorScheme.error, size: 20),
                                 SizedBox(width: 16),
                                 Text('Logout',
                                     style: TextStyle(
-                                        color: Colors.red,
+                                        color: theme.colorScheme.error,
                                         fontWeight: FontWeight.w600,
                                         fontSize: 14)),
                               ],
@@ -161,6 +164,52 @@ class _SettingsPageState extends State<SettingsPage> {
 
             const SizedBox(height: 24),
 
+            // Appearance Section
+            _buildSectionHeader('Appearance'),
+            BlocBuilder<ThemeCubit, ThemeMode>(
+              builder: (context, themeMode) {
+                final isWhite = context.read<ThemeCubit>().isWhiteTheme;
+                final currentTheme = isWhite ? 'white' : _themeModeToString(themeMode);
+                return _buildListGroup(
+                  children: [
+                    _buildThemeOption(
+                      icon: Icons.brightness_auto,
+                      title: 'System',
+                      value: 'system',
+                      groupValue: currentTheme,
+                      onTap: () => context.read<ThemeCubit>().setTheme('system'),
+                    ),
+                    _buildDivider(),
+                    _buildThemeOption(
+                      icon: Icons.brightness_5,
+                      title: 'Light',
+                      value: 'light',
+                      groupValue: currentTheme,
+                      onTap: () => context.read<ThemeCubit>().setTheme('light'),
+                    ),
+                    _buildDivider(),
+                    _buildThemeOption(
+                      icon: Icons.brightness_3,
+                      title: 'Dark',
+                      value: 'dark',
+                      groupValue: currentTheme,
+                      onTap: () => context.read<ThemeCubit>().setTheme('dark'),
+                    ),
+                    _buildDivider(),
+                    _buildThemeOption(
+                      icon: Icons.wb_sunny_outlined,
+                      title: 'White',
+                      value: 'white',
+                      groupValue: currentTheme,
+                      onTap: () => context.read<ThemeCubit>().setTheme('white'),
+                    ),
+                  ],
+                );
+              },
+            ),
+
+            const SizedBox(height: 24),
+
             // Hardware Section
             _buildSectionHeader('Hardware'),
             BlocConsumer<PrinterBloc, PrinterState>(
@@ -168,11 +217,11 @@ class _SettingsPageState extends State<SettingsPage> {
                 if (state.errorMessage != null) {
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       content: Text(state.errorMessage!),
-                      backgroundColor: Colors.red));
+                      backgroundColor: theme.colorScheme.error));
                 } else if (state.status == PrinterStatus.connected) {
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       content: Text('Connected to printer'),
-                      backgroundColor: Colors.green));
+                      backgroundColor: theme.colorScheme.primary));
                 }
               },
               builder: (context, state) {
@@ -188,7 +237,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                 ? (state.connectedName ?? 'Printer connected')
                                 : 'No printer connected',
                             style: TextStyle(
-                                fontSize: 12, color: Colors.grey[500]),
+                                fontSize: 12, color: theme.colorScheme.onSurfaceVariant),
                           ),
                           if (state.connectedMac != null) ...[
                             const SizedBox(width: 8),
@@ -196,15 +245,15 @@ class _SettingsPageState extends State<SettingsPage> {
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
-                                  color: Colors.teal[100],
+                                  color: theme.colorScheme.primaryContainer,
                                   borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(color: Colors.teal[200]!)),
+                                  border: Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.3))),
                               child: Text(
                                 'CONNECTED',
                                 style: TextStyle(
                                     fontSize: 9,
                                     fontWeight: FontWeight.bold,
-                                    color: Colors.teal[700]),
+                                    color: theme.colorScheme.onPrimaryContainer),
                               ),
                             ),
                           ]
@@ -234,7 +283,7 @@ class _SettingsPageState extends State<SettingsPage> {
                               AppSettings.openAppSettings(
                                   type: AppSettingsType.bluetooth);
                             },
-                            color: Colors.grey,
+                            color: theme.colorScheme.onSurfaceVariant,
                           ),
                         ],
                       ),
@@ -251,7 +300,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 style: TextStyle(
                     fontSize: 11,
                     fontStyle: FontStyle.italic,
-                    color: Colors.grey[500]),
+                    color: theme.colorScheme.onSurfaceVariant),
               ),
             ),
 
@@ -263,16 +312,17 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Widget _buildSectionHeader(String title) {
+    final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
       child: Align(
         alignment: Alignment.centerLeft,
         child: Text(
           title.toUpperCase(),
-          style: const TextStyle(
+          style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.bold,
-              color: Colors.grey,
+              color: theme.colorScheme.onSurfaceVariant,
               letterSpacing: 1.2),
         ),
       ),
@@ -280,22 +330,25 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Widget _buildListGroup({required List<Widget> children}) {
+    final theme = Theme.of(context);
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey[100]!),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
       ),
       child: Column(children: children),
     );
   }
 
   Widget _buildDivider() {
-    return Divider(height: 1, thickness: 1, color: Colors.grey[50], indent: 64);
+    final theme = Theme.of(context);
+    return Divider(height: 1, thickness: 1, color: theme.colorScheme.outlineVariant, indent: 64);
   }
 
   Widget _buildUserListItem(user.User user) {
+    final t = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.all(12),
       child: Row(
@@ -322,15 +375,16 @@ class _SettingsPageState extends State<SettingsPage> {
               children: [
                 Text(
                   user.name,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 15,
+                    color: t.colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  user.email ?? user.phone,
-                  style: TextStyle(fontSize: 12, color: Colors.grey[500]),
+                  user.email,
+                  style: TextStyle(fontSize: 12, color: t.colorScheme.onSurfaceVariant),
                 ),
               ],
             ),
@@ -381,15 +435,26 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
-  Widget _buildListItem({
+  String _themeModeToString(ThemeMode mode) {
+    switch (mode) {
+      case ThemeMode.light:
+        return 'light';
+      case ThemeMode.dark:
+        return 'dark';
+      case ThemeMode.system:
+        return 'system';
+    }
+  }
+
+  Widget _buildThemeOption({
     required IconData icon,
     required String title,
-    String? subtitle,
-    Widget? subtitleWidget,
-    Widget? trailingWidget,
-    IconData? trailingIcon = Icons.chevron_right,
-    VoidCallback? onTap,
+    required String value,
+    required String groupValue,
+    required VoidCallback onTap,
   }) {
+    final theme = Theme.of(context);
+    final isSelected = value == groupValue;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
@@ -401,10 +466,69 @@ class _SettingsPageState extends State<SettingsPage> {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+                color: isSelected
+                    ? theme.colorScheme.primary.withValues(alpha: 0.1)
+                    : Colors.transparent,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Icon(icon, color: Theme.of(context).colorScheme.primary, size: 20),
+              child: Icon(
+                icon,
+                color: isSelected
+                    ? theme.colorScheme.primary
+                    : theme.colorScheme.onSurfaceVariant,
+                size: 20,
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Text(
+                title,
+                style: TextStyle(
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                  fontSize: 14,
+                  color: isSelected
+                      ? theme.colorScheme.primary
+                      : theme.colorScheme.onSurface,
+                ),
+              ),
+            ),
+            if (isSelected)
+              Icon(
+                Icons.check_circle,
+                color: Theme.of(context).colorScheme.primary,
+                size: 20,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildListItem({
+    required IconData icon,
+    required String title,
+    String? subtitle,
+    Widget? subtitleWidget,
+    Widget? trailingWidget,
+    IconData? trailingIcon = Icons.chevron_right,
+    VoidCallback? onTap,
+  }) {
+    final t = Theme.of(context);
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: t.colorScheme.primary.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(icon, color: t.colorScheme.primary, size: 20),
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -412,13 +536,14 @@ class _SettingsPageState extends State<SettingsPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title,
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w600, fontSize: 14)),
+                      style: TextStyle(
+                          fontWeight: FontWeight.w600, fontSize: 14,
+                          color: t.colorScheme.onSurface)),
                   if (subtitle != null) ...[
                     const SizedBox(height: 2),
                     Text(subtitle,
                         style:
-                            TextStyle(fontSize: 12, color: Colors.grey[500])),
+                            TextStyle(fontSize: 12, color: t.colorScheme.onSurfaceVariant)),
                   ],
                   if (subtitleWidget != null) ...[
                     const SizedBox(height: 4),
@@ -430,7 +555,7 @@ class _SettingsPageState extends State<SettingsPage> {
             if (trailingWidget != null)
               trailingWidget
             else if (trailingIcon != null)
-              Icon(trailingIcon, color: Colors.grey[300]),
+              Icon(trailingIcon, color: t.colorScheme.onSurfaceVariant.withValues(alpha: 0.5)),
           ],
         ),
       ),

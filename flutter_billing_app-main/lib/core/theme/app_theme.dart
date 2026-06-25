@@ -185,6 +185,188 @@ class AppTheme {
     );
   }
 
+  static ThemeData get whiteTheme {
+    const Color whitePrimary = Color(0xFF4A90D9);
+    const Color whiteSecondary = Color(0xFF64B5F6);
+    const Color whiteSurface = Color(0xFFFAFAFA);
+    const Color whiteCard = Colors.white;
+
+    final colorScheme = ColorScheme.fromSeed(
+      seedColor: whitePrimary,
+      brightness: Brightness.light,
+      secondary: whiteSecondary,
+      surface: whiteSurface,
+      error: errorColor,
+    );
+
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.light,
+      colorScheme: colorScheme.copyWith(surface: whiteCard, surfaceContainerLowest: whiteSurface),
+      scaffoldBackgroundColor: whiteCard,
+      textTheme: _textTheme.apply(
+        bodyColor: const Color(0xFF2C2C2C),
+        displayColor: const Color(0xFF2C2C2C),
+      ),
+      appBarTheme: AppBarTheme(
+        backgroundColor: whiteCard,
+        elevation: 0,
+        centerTitle: true,
+        scrolledUnderElevation: 0.5,
+        titleTextStyle: _textTheme.titleMedium?.copyWith(
+          color: const Color(0xFF2C2C2C),
+          fontWeight: FontWeight.bold,
+        ),
+        iconTheme: const IconThemeData(color: Color(0xFF2C2C2C)),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: Colors.transparent,
+      ),
+      cardTheme: CardThemeData(
+        elevation: 0.5,
+        shadowColor: Colors.black.withValues(alpha: 0.05),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        color: whiteCard,
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: const Color(0xFFF0F0F0),
+        hintStyle: TextStyle(
+          color: Colors.grey.withValues(alpha: 0.6),
+          fontWeight: FontWeight.normal,
+          fontSize: 13,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide.none,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide.none,
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: whitePrimary, width: 2),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: errorColor, width: 1),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: errorColor, width: 2),
+        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        labelStyle: const TextStyle(color: Color(0xFF757575)),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: whitePrimary,
+          foregroundColor: Colors.white,
+          elevation: 1,
+          shadowColor: whitePrimary.withValues(alpha: 0.2),
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          textStyle: _textTheme.labelLarge?.copyWith(fontWeight: FontWeight.bold),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: whitePrimary,
+          side: const BorderSide(color: Color(0xFFE0E0E0)),
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: whitePrimary,
+        ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: whitePrimary,
+        foregroundColor: Colors.white,
+        elevation: 2,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        indicatorColor: whitePrimary.withValues(alpha: 0.12),
+        backgroundColor: whiteCard,
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return _textTheme.labelSmall?.copyWith(
+              fontWeight: FontWeight.bold,
+              color: whitePrimary,
+            );
+          }
+          return _textTheme.labelSmall?.copyWith(color: const Color(0xFF9E9E9E));
+        }),
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return const IconThemeData(color: whitePrimary);
+          }
+          return const IconThemeData(color: Color(0xFF9E9E9E));
+        }),
+      ),
+      bottomAppBarTheme: const BottomAppBarThemeData(
+        color: whiteCard,
+        elevation: 0.5,
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: whiteCard,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        titleTextStyle: _textTheme.titleLarge?.copyWith(
+          color: const Color(0xFF2C2C2C),
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: const Color(0xFFF0F0F0),
+        labelStyle: const TextStyle(color: Color(0xFF2C2C2C)),
+        selectedColor: whitePrimary.withValues(alpha: 0.15),
+        brightness: Brightness.light,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      ),
+      dividerTheme: const DividerThemeData(
+        color: Color(0xFFEEEEEE),
+        thickness: 0.5,
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) return whitePrimary;
+          return const Color(0xFFBDBDBD);
+        }),
+        trackColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) return whiteSecondary.withValues(alpha: 0.5);
+          return const Color(0xFFE0E0E0);
+        }),
+      ),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        color: whitePrimary,
+        linearTrackColor: Color(0xFFE0E0E0),
+      ),
+      listTileTheme: ListTileThemeData(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        titleTextStyle: _textTheme.bodyLarge?.copyWith(
+          color: const Color(0xFF2C2C2C),
+          fontWeight: FontWeight.w600,
+        ),
+        subtitleTextStyle: _textTheme.bodySmall?.copyWith(
+          color: const Color(0xFF757575),
+        ),
+        leadingAndTrailingTextStyle: _textTheme.bodyMedium?.copyWith(
+          color: const Color(0xFF757575),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: const Color(0xFF323232),
+        contentTextStyle: const TextStyle(color: Colors.white),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
   static ThemeData get darkTheme {
     final colorScheme = ColorScheme.fromSeed(
       seedColor: primaryColor,

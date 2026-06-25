@@ -1,4 +1,5 @@
 import 'package:fpdart/fpdart.dart';
+import '../../../../core/data/firestore_service.dart';
 import '../../../../core/data/hive_database.dart';
 import '../../../../core/error/failure.dart';
 import '../../domain/entities/shop.dart';
@@ -15,16 +16,22 @@ class ShopRepositoryImpl implements ShopRepository {
       final shop = box.get(shopKey);
       if (shop != null) {
         return Right(shop);
-      } else {
-        // Return default shop if not found
-        return const Right(Shop(
-            name: 'Dinesh Shop',
-            addressLine1: 'Samrajpet, Mecheri',
-            addressLine2: 'Salem - 636453',
-            phoneNumber: '+917010674588',
-            upiId: 'dineshsowndar@oksbi',
-            footerText: 'Thank you, Visit again!!!'));
       }
+      // Try loading from Firestore if no local data
+      final remote = await FirestoreService.loadShop();
+      if (remote != null && (remote['name'] as String?)?.isNotEmpty == true) {
+        final shop = ShopModel(
+          name: remote['name'] as String? ?? '',
+          addressLine1: remote['addressLine1'] as String? ?? '',
+          addressLine2: remote['addressLine2'] as String? ?? '',
+          phoneNumber: remote['phoneNumber'] as String? ?? '',
+          upiId: remote['upiId'] as String? ?? '',
+          footerText: remote['footerText'] as String? ?? '',
+        );
+        await box.put(shopKey, shop);
+        return Right(shop);
+      }
+      return const Right(Shop());
     } catch (e) {
       return Left(CacheFailure(e.toString()));
     }
@@ -36,6 +43,14 @@ class ShopRepositoryImpl implements ShopRepository {
       final box = HiveDatabase.shopBox;
       final model = ShopModel.fromEntity(shop);
       await box.put(shopKey, model);
+      FirestoreService.saveShop({
+        'name': shop.name,
+        'addressLine1': shop.addressLine1,
+        'addressLine2': shop.addressLine2,
+        'phoneNumber': shop.phoneNumber,
+        'upiId': shop.upiId,
+        'footerText': shop.footerText,
+      });
       return const Right(null);
     } catch (e) {
       return Left(CacheFailure(e.toString()));

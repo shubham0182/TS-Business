@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -50,15 +51,15 @@ class _ProductListPageState extends State<ProductListPage> {
 
   @override
   Widget build(BuildContext context) {
-    final borderColor = Colors.grey[100]!;
+    final borderColor = Theme.of(context).colorScheme.outlineVariant;
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+          backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0,
         leading: IconButton(
           icon: Icon(Icons.chevron_left,
-              size: 28, color: Theme.of(context).primaryColor),
+              size: 28, color: Theme.of(context).colorScheme.primary),
           onPressed: () => context.pop(),
         ),
         title: const Text('Product Management',
@@ -86,7 +87,7 @@ class _ProductListPageState extends State<ProductListPage> {
                             hintText: 'Scan or enter barcode',
                             prefixIcon: Icon(
                               Icons.search,
-                              color: Colors.grey[400],
+                              color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
                             ),
                           ),
                           validator:
@@ -109,8 +110,8 @@ class _ProductListPageState extends State<ProductListPage> {
                     ],
                   ),
                   const SizedBox(height: 6),
-                  const Text('Tap the icon to open camera scanner',
-                      style: TextStyle(fontSize: 12, color: Color(0xFF4C669A))),
+                  Text('Tap the icon to open camera scanner',
+                      style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.primary)),
                 ],
               );
             }),
@@ -124,14 +125,14 @@ class _ProductListPageState extends State<ProductListPage> {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                         content: Text(state.message!),
-                        backgroundColor: Colors.green),
+                        backgroundColor: Theme.of(context).colorScheme.primary),
                   );
                 } else if (state.status == ProductStatus.error &&
                     state.message != null) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                         content: Text(state.message!),
-                        backgroundColor: Colors.red),
+                        backgroundColor: Theme.of(context).colorScheme.error),
                   );
                 }
               },
@@ -170,14 +171,14 @@ class _ProductListPageState extends State<ProductListPage> {
                     final product = filteredProducts[index];
                     return Container(
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: Theme.of(context).colorScheme.surface,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: borderColor),
-                        boxShadow: const [
+                        boxShadow: [
                           BoxShadow(
-                              color: Colors.black12,
+                              color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.1),
                               blurRadius: 4,
-                              offset: Offset(0, 2))
+                              offset: const Offset(0, 2))
                         ],
                       ),
                       padding: const EdgeInsets.all(12),
@@ -190,13 +191,7 @@ class _ProductListPageState extends State<ProductListPage> {
                               width: 56,
                               height: 56,
                               child: product.imageUrl != null
-                                  ? Image.file(
-                                      File(product.imageUrl!),
-                                      fit: BoxFit.cover,
-                                      errorBuilder:
-                                          (context, error, stackTrace) =>
-                                              _buildPlaceholder(),
-                                    )
+                                  ? _buildProductImage(product.imageUrl!)
                                   : _buildPlaceholder(),
                             ),
                           ),
@@ -218,7 +213,7 @@ class _ProductListPageState extends State<ProductListPage> {
                                   '₹${product.price.toStringAsFixed(2)}',
                                   style: TextStyle(
                                       fontWeight: FontWeight.w500,
-                                      color: Colors.grey[600]),
+                                      color: Theme.of(context).colorScheme.onSurfaceVariant),
                                 ),
                               ],
                             ),
@@ -247,12 +242,12 @@ class _ProductListPageState extends State<ProductListPage> {
                               const SizedBox(width: 8),
                               Container(
                                 decoration: BoxDecoration(
-                                  color: Colors.red.withValues(alpha: 0.1),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: IconButton(
-                                  icon: const Icon(Icons.delete_outline_rounded,
-                                      color: Colors.red, size: 20),
+                  color: Theme.of(context).colorScheme.error.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: IconButton(
+                  icon: Icon(Icons.delete_outline_rounded,
+                      color: Theme.of(context).colorScheme.error, size: 20),
                                   constraints: const BoxConstraints(),
                                   padding: const EdgeInsets.all(8),
                                   onPressed: () =>
@@ -282,10 +277,20 @@ class _ProductListPageState extends State<ProductListPage> {
     );
   }
 
+  Widget _buildProductImage(String imageUrl) {
+    if (imageUrl.startsWith('data:')) {
+      final bytes = base64Decode(imageUrl.split(',')[1]);
+      return Image.memory(bytes, fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) => _buildPlaceholder());
+    }
+    return Image.file(File(imageUrl), fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => _buildPlaceholder());
+  }
+
   Widget _buildPlaceholder() {
     return Container(
-      color: Colors.grey[200],
-      child: Icon(Icons.image, color: Colors.grey[400], size: 28),
+      color: Theme.of(context).colorScheme.surfaceVariant,
+      child: Icon(Icons.image, color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.5), size: 28),
     );
   }
 
@@ -306,7 +311,7 @@ class _ProductListPageState extends State<ProductListPage> {
                 context.read<ProductBloc>().add(DeleteProduct(product.id));
                 Navigator.pop(innerContext);
               },
-              child: const Text('Delete', style: TextStyle(color: Colors.red)),
+              child: Text('Delete', style: TextStyle(color: Theme.of(context).colorScheme.error)),
             ),
           ],
         );

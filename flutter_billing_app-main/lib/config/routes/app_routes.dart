@@ -6,6 +6,7 @@ import '../../features/product/presentation/pages/product_list_page.dart';
 import '../../features/product/presentation/pages/add_product_page.dart';
 import '../../features/product/presentation/pages/edit_product_page.dart';
 import '../../features/shop/presentation/pages/shop_details_page.dart';
+import '../../features/shop/presentation/pages/business_setup_page.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
 import '../../features/billing/presentation/pages/scanner_page.dart';
 import '../../features/billing/presentation/pages/checkout_page.dart';
@@ -13,7 +14,9 @@ import '../../features/product/domain/entities/product.dart';
 
 class AuthNotifier extends ChangeNotifier {
   bool _isLoggedIn = false;
+  bool _needsSetup = false;
   bool get isLoggedIn => _isLoggedIn;
+  bool get needsSetup => _needsSetup;
 
   void login() {
     _isLoggedIn = true;
@@ -22,6 +25,17 @@ class AuthNotifier extends ChangeNotifier {
 
   void logout() {
     _isLoggedIn = false;
+    _needsSetup = false;
+    notifyListeners();
+  }
+
+  void markSetupComplete() {
+    _needsSetup = false;
+    notifyListeners();
+  }
+
+  void requireSetup() {
+    _needsSetup = true;
     notifyListeners();
   }
 }
@@ -33,16 +47,24 @@ final router = GoRouter(
   initialLocation: '/',
   redirect: (context, state) {
     final isLoggedIn = authNotifier.isLoggedIn;
+    final needsSetup = authNotifier.needsSetup;
     final isOnLogin = state.matchedLocation == '/login';
+    final isOnSetup = state.matchedLocation == '/business-setup';
 
     if (!isLoggedIn && !isOnLogin) return '/login';
     if (isLoggedIn && isOnLogin) return '/';
+    if (isLoggedIn && needsSetup && !isOnSetup) return '/business-setup';
+    if (isLoggedIn && !needsSetup && isOnSetup) return '/';
     return null;
   },
   routes: [
     GoRoute(
       path: '/login',
       builder: (context, state) => const LoginPage(),
+    ),
+    GoRoute(
+      path: '/business-setup',
+      builder: (context, state) => const BusinessSetupPage(),
     ),
     GoRoute(
       path: '/',
